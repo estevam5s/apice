@@ -1,0 +1,43 @@
+# 21/12/2026: Ápice, painel das contas Vercel (contêiner apice, /opt/apice). DNS no Registro.br: A vercel.sysresearch.com.br -> 77.216.203.35
+http:
+  middlewares:
+    apice-ratelimit:
+      rateLimit:
+        average: 20
+        period: 1s
+        burst: 40
+  routers:
+    https-apice-vc:
+      rule: "Host(`vercel.sysresearch.com.br`)"
+      service: apice
+      entryPoints: [https]
+      priority: 100
+      middlewares: [compressao-estevam@file, apice-ratelimit]
+      tls:
+        certResolver: letsencrypt
+    http-apice-vc:
+      rule: "Host(`vercel.sysresearch.com.br`)"
+      service: apice
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+    https-apice-sslip:
+      rule: "Host(`apice.77-216-203-35.sslip.io`)"
+      service: apice
+      entryPoints: [https]
+      priority: 100
+      middlewares: [compressao-estevam@file, apice-ratelimit]
+      tls:
+        certResolver: letsencrypt
+    http-apice-sslip:
+      rule: "Host(`apice.77-216-203-35.sslip.io`)"
+      service: apice
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+  services:
+    apice:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://apice:3000/"
