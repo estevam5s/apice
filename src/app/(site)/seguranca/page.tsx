@@ -20,7 +20,7 @@ export default function Seguranca() {
       </Block>
       <Block id="acesso" title="Acesso ao painel">
         <p>Sem cadastro aberto: um administrador, criado direto no servidor. Senha com scrypt, sessão em cookie <code>httpOnly</code> de 12 horas, bloqueio depois de 5 erros por e-mail ou 20 por IP em 15 minutos, lista de sessões abertas e auditoria de cada ação.</p>
-        <p>Cabeçalhos de segurança (CSP, HSTS, nosniff), páginas fora dos buscadores e HTTPS em todos os endereços.</p>
+        <p>Cabeçalhos de segurança (CSP, HSTS, nosniff), painel e login fora dos buscadores e HTTPS em todos os endereços.</p>
       </Block>
     </div>
   );

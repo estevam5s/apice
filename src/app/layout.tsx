@@ -3,10 +3,13 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Ápice · todos os times da Vercel num painel", template: "%s · Ápice" },
-  description: "Painel privado que reúne os times da Vercel de um portfólio de SaaS: projetos, deploys, domínios, aliases e as variáveis de cada projeto.",
-  robots: { index: false, follow: false },
+  description: "Painel que reúne os times da Vercel de um portfólio de SaaS: projetos, deploys, domínios, aliases e variáveis que faltam em cada projeto.",
+  applicationName: "Ápice",
+  authors: [{ name: "Estevam Souza", url: "https://www.estevamsouza.com.br" }],
+  robots: { index: false, follow: false }, // só o site público, em (site)/layout.tsx, aparece nos buscadores,
   metadataBase: new URL(process.env.APP_URL || "https://vercel.sysresearch.com.br"),
-  openGraph: { title: "Ápice", description: "Todos os times da Vercel de um portfólio de SaaS num painel só." },
+  openGraph: { type: "website", siteName: "Ápice", locale: "pt_BR", images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Ápice" }] },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#000000" };
 

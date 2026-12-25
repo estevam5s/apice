@@ -41,7 +41,7 @@ export default function Home() {
           <div className="reveal">
             <h1 className="max-w-[560px] text-[52px] font-normal leading-[1.02] tracking-[-0.05em] text-[#ededed] sm:text-[72px]">Todos os times da Vercel</h1>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/login" className="pill pill-w">Entrar no painel</Link>
+              <a href="/login" className="pill pill-w">Entrar no painel</a>
               <Link href="/produto" className="pill pill-d">Ver o produto</Link>
             </div>
           </div>
@@ -101,7 +101,7 @@ export default function Home() {
         <h2 className="text-[40px] font-medium tracking-[-0.045em] text-[#ededed] sm:text-[60px]">Publique tranquilo</h2>
         <p className="mx-auto mt-5 max-w-[560px] text-[17px] text-[#8f8f8f]">Uso interno, sem cadastro aberto. Entre com a conta de administrador.</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link href="/login" className="pill pill-w">Entrar no painel</Link>
+          <a href="/login" className="pill pill-w">Entrar no painel</a>
           <Link href="/seguranca" className="pill pill-d">Como protegemos <ChevronRight className="size-4" /></Link>
         </div>
       </section>

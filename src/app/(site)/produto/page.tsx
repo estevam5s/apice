@@ -35,7 +35,7 @@ export default function Produto() {
           <li><b>Sem Git</b> e <b>sem pasta no HD</b>: o projeto só publica pelo CLI ou não tem pasta conhecida.</li>
           <li><b>Domínio</b> mal configurado, sem verificação ou perto de vencer.</li>
         </ul>
-        <p className="pt-3"><Link href="/login" className="pill pill-w">Entrar no painel</Link></p>
+        <p className="pt-3"><a href="/login" className="pill pill-w">Entrar no painel</a></p>
       </Block>
     </div>
   );

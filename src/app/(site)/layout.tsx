@@ -1,4 +1,17 @@
+import type { Metadata } from "next";
+import Script from "next/script";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
+
+export const metadata: Metadata = {
+  robots: { index: true, follow: true },
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: "Ápice", locale: "pt_BR", url: "./", images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Ápice" }] },
+};
+const ficha = {
+  "@context": "https://schema.org", "@type": "WebApplication", name: "Ápice", url: "https://vercel.sysresearch.com.br", inLanguage: "pt-BR",
+  description: "Painel que reúne os times da Vercel de um portfólio de SaaS: projetos, deploys, domínios, aliases e variáveis que faltam em cada projeto.", applicationCategory: "BusinessApplication", operatingSystem: "Navegador",
+  author: { "@type": "Person", name: "Estevam Souza", url: "https://www.estevamsouza.com.br" },
+};
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,6 +20,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <main id="conteudo" className="bg-black">{children}</main>
       <SiteFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha) }} />
+      {/* audiência do portal de sistemas: sem cookie, e só no site público */}
+      <Script src="https://sistemas.estevamsouza.com.br/m.js" data-s="vercel.sysresearch.com.br" strategy="afterInteractive" />
     </>
   );
 }

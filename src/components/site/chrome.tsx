@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ApiceSymbol } from "@/components/brand";
+import { LEGAL_LINKS } from "@/lib/legal-links";
 
 const NAV = [["/produto", "Produto"], ["/produto#verificacoes", "Verificações"], ["/seguranca", "Segurança"], ["/changelog", "Mudanças"]] as const;
 
@@ -22,7 +23,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto hidden items-center gap-2.5 md:flex">
           <Link href="/seguranca" className="pill pill-d pill-sm">Como protegemos</Link>
-          <Link href="/login" className="pill pill-w pill-sm">Entrar</Link>
+          <a href="/login" className="pill pill-w pill-sm">Entrar</a>
         </div>
         <button className="ml-auto rounded p-1.5 text-[#ededed] md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open}>
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -31,7 +32,7 @@ export function SiteHeader() {
       {open && (
         <nav className="border-t border-[#1f1f1f] bg-black px-5 pb-6 pt-3 md:hidden">
           {NAV.map(([h, l]) => <Link key={h} href={h} onClick={() => setOpen(false)} className="block border-b border-[#1a1a1a] py-3.5 text-[16px] text-[#ededed]">{l}</Link>)}
-          <Link href="/login" className="pill pill-w mt-5 w-full justify-center">Entrar no painel</Link>
+          <a href="/login" className="pill pill-w mt-5 w-full justify-center">Entrar no painel</a>
         </nav>
       )}
     </header>
@@ -43,18 +44,19 @@ const COLS = [
   ["Verificações", [["/produto#verificacoes", "Site fora do ar"], ["/produto#verificacoes", "Alias atrasado"], ["/produto#verificacoes", "Projeto sem Git"], ["/produto#verificacoes", "Variável faltando"]]],
   ["Segurança", [["/seguranca#leitura", "Só leitura"], ["/seguranca#valores", "Valores nunca lidos"], ["/seguranca#acesso", "Acesso ao painel"]]],
   ["Sobre", [["/changelog", "Mudanças"], ["/login", "Entrar"]]],
+  ["Documentos", LEGAL_LINKS],
 ] as const;
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-[#1a1a1a] bg-black">
       <div className="mx-auto max-w-[1200px] px-5 pb-10 pt-16 lg:px-6">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-5">
           {COLS.map(([t, links]) => (
             <div key={t}>
               <p className="text-[14px] font-medium text-[#ededed]">{t}</p>
               <ul className="mt-4 space-y-3 text-[14px] text-[#8f8f8f]">
-                {links.map(([h, l]) => <li key={l}><Link href={h} className="transition hover:text-[#ededed]">{l}</Link></li>)}
+                {links.map(([h, l]) => <li key={l}>{h === "/login" ? <a href={h} className="transition hover:text-[#ededed]">{l}</a> : <Link href={h} className="transition hover:text-[#ededed]">{l}</Link>}</li>)}
               </ul>
             </div>
           ))}
