@@ -72,7 +72,7 @@ export function CopyBlock({ value, label = "Copiar" }: { value: string; label?: 
   const [ok, setOk] = useState(false);
   return (
     <div className="min-w-0">
-      <pre className="max-h-56 max-w-full overflow-auto whitespace-pre-wrap break-all rounded-md bg-night p-4 font-mono text-[11.5px] leading-5 text-cream">{value}</pre>
+      <pre className="max-h-56 max-w-full overflow-auto whitespace-pre-wrap break-all rounded-md border border-line bg-soft p-4 font-mono text-[11.5px] leading-5 text-ink-2">{value}</pre>
       <button className="btn btn-ghost btn-sm mt-3 py-1.5" onClick={async () => { await navigator.clipboard.writeText(value); setOk(true); setTimeout(() => setOk(false), 1600); }}>
         {ok ? <Check className="size-3.5 text-ok" /> : <Copy className="size-3.5" />} {ok ? "Copiado" : label}
       </button>

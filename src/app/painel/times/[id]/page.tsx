@@ -31,7 +31,7 @@ export default async function Time({ params }: { params: Promise<{ id: string }>
       <PageHeader title={s.name}
         desc={<span>{s.kind === "team" ? "Time" : "Conta pessoal"} <span className="font-mono">{s.slug}</span> · {s.login_label ?? "login não informado"} · {s.plan ?? "plano não informado"}{s.role ? ` · você é ${s.role.toLowerCase()}` : ""}</span>}
         actions={<span className="flex flex-wrap gap-2">{s.token_enc && <SyncButton accountId={id} />}<a className="btn btn-ghost btn-sm" href={`https://vercel.com/${s.slug}`} target="_blank" rel="noreferrer">Abrir na Vercel <ArrowUpRight className="size-3.5" /></a></span>} />
-      <section className="mb-5 grid grid-cols-2 gap-5 rounded-lg border border-line bg-white p-5 md:grid-cols-4">
+      <section className="mb-5 grid grid-cols-2 gap-5 rounded-[22px] border border-line bg-white p-5 md:grid-cols-4">
         <Stat label="Projetos" value={projects.length} />
         <Stat label="Sem Git" value={projects.filter((p) => !p.git_repo).length} />
         <Stat label="Produção com erro" value={projects.filter((p) => p.prod_state === "ERROR").length} />

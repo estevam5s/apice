@@ -30,7 +30,7 @@ export default async function Deploys({ searchParams }: { searchParams: Promise<
     <>
       <PageHeader title="Deploys" desc="Os deploys que a Vercel ainda guarda, de todos os times. A retenção de cada time decide quantos ficam."
         tabs={<Tabs active={label} items={F.map(([k, l]) => ({ href: href(k), label: l }))} />} />
-      <section className="mb-5 grid grid-cols-2 gap-5 rounded-lg border border-line bg-white p-5 md:grid-cols-4">
+      <section className="mb-5 grid grid-cols-2 gap-5 rounded-[22px] border border-line bg-white p-5 md:grid-cols-4">
         <Stat label="Últimos 7 dias" value={num(st?.s7)} />
         <Stat label="Últimos 30 dias" value={num(st?.s30)} />
         <Stat label="Com erro em 30 dias" value={num(st?.e30)} tone={st?.e30 ? "down" : undefined} />

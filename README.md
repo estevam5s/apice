@@ -49,11 +49,11 @@ O Ápice junta projetos, deploys, domínios, aliases e os **nomes** das variáve
 
 | O quê | Quanto |
 |---|---|
-| Versão | 1.0.0 |
-| Páginas | 20 |
-| Rotas de API e arquivos | 2 |
+| Versão | 2.0.0 |
+| Páginas | 25 |
+| Rotas de API e arquivos | 4 |
 | Tabelas no banco | 20 |
-| Linhas de código | cerca de 4,600 |
+| Linhas de código | cerca de 4.500 |
 | Memória do contêiner | limite de 320 MB |
 
 ## Como funciona em 30 segundos
@@ -108,6 +108,11 @@ flowchart LR
 | `/painel/deploys`, `/painel/dominios`, `/painel/variaveis` | listas de todos os times |
 | `/painel/projetos` | projetos do disco |
 | `/painel/sincronizacao`, `/painel/importar` | leituras e leitura pelo Mac |
+| `/painel/pendencias` | tudo o que precisa de atenção, com filtros |
+| `/painel/desempenho` | tempo de build, fila, erros e hora do dia |
+| `/painel/comparar` | projetos lado a lado |
+| `/painel/atividade` | quem fez o quê e as leituras |
+| `/painel/relatorios` | downloads em CSV e JSON, sem chaves nem valores |
 | `/painel/seguranca`, `/painel/busca` | camadas e busca |
 
 ## Como os dados chegam

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "./painel.css";
 
 @theme {
   --font-sans: "Geist Variable", "Helvetica Neue", system-ui, sans-serif;

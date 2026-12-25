@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { AlertTriangle, ChevronRight, Info, XCircle } from "lucide-react";
 import { q, one } from "@/lib/db";
-import { num, ago, fw } from "@/lib/format";
+import { num, ago, fw, stateOf, TARGETS } from "@/lib/format";
 import { issues } from "@/lib/checks";
-import { Card, PageHeader, Stat, BarList, Empty } from "@/components/painel/ui";
+import { requireAdmin } from "@/lib/auth";
 import { SyncButton, LiveButton } from "@/components/painel/client";
-import { StateDot, Commit } from "@/components/painel/vc";
+import { Bento, Bloco, Colunas, Heroi, Leque, Linha, Mais, Medidor, Partes, Tile } from "@/components/painel/bento";
+import { ListaFatos, ListaPendencias } from "@/components/painel/listas";
 
 export const metadata: Metadata = { title: "Visão geral" };
 
-const ICON = { bad: XCircle, warn: AlertTriangle, info: Info } as const;
-const TONE = { bad: "text-bad", warn: "text-warn", info: "text-muted" } as const;
-
-export default async function Overview({ searchParams }: { searchParams: Promise<{ time?: string; nivel?: string }> }) {
-  const { time = "", nivel = "" } = await searchParams;
+export default async function Overview({ searchParams }: { searchParams: Promise<{ time?: string }> }) {
+  const { time = "" } = await searchParams;
   const t = time || null;
   const f = (col = "scope_id") => `($1::text is null or ${col} = $1)`;
-  const [counts, recent, byFw, logins, allIssues] = await Promise.all([
+  const admin = await requireAdmin();
+  const [c, dias, times, porFw, build, recentes, todas] = await Promise.all([
     one<Record<string, string>>(
       `select (select count(*) from vc_scopes where ${f("id")}) times,
               (select count(*) from vc_scopes where token_enc is not null and ${f("id")}) com_token,
@@ -26,98 +23,56 @@ export default async function Overview({ searchParams }: { searchParams: Promise
               (select count(*) from vc_projects where prod_state = 'READY' and ${f()}) prontos,
               (select count(*) from vc_projects where live_status between 200 and 399 and ${f()}) no_ar,
               (select count(*) from vc_projects where live_status is not null and ${f()}) verificados,
-              (select count(*) from vc_deployments where created_at > now() - interval '30 days' and ${f()}) deploys30,
               (select count(*) from vc_project_domains d join vc_projects v on v.id=d.project_id where d.name not like '%.vercel.app' and ${f("v.scope_id")}) dominios,
-              (select count(distinct e.key) from vc_env e join vc_projects v on v.id=e.project_id where ${f("v.scope_id")}) chaves,
               (select max(coalesce(last_sync_at, captured_at)) from vc_scopes where ${f("id")}) ultima`, [t]),
-    q<any>(`select d.*, v.name pname, v.id pid from vc_deployments d left join vc_projects v on v.id=d.project_id where ${f("d.scope_id")} order by d.created_at desc limit 8`, [t]),
+    q<{ d: string; v: number; e: number }>(
+      `select to_char(g.d,'YYYY-MM-DD') d, count(x.id)::int v, count(x.id) filter (where x.state='ERROR')::int e
+         from generate_series((now() at time zone 'America/Sao_Paulo')::date - 179, (now() at time zone 'America/Sao_Paulo')::date, interval '1 day') g(d)
+         left join vc_deployments x on (x.created_at at time zone 'America/Sao_Paulo')::date = g.d::date and ${f("x.scope_id")}
+        group by 1 order by 1`, [t]),
+    q<{ id: string; name: string; label: string; n: number; dep: number }>(
+      `select s.id, s.name, coalesce(l.label,'Outro login') label, (select count(*)::int from vc_projects v where v.scope_id=s.id) n,
+              (select count(*)::int from vc_deployments d where d.scope_id=s.id and d.created_at > now() - interval '30 days') dep
+         from vc_scopes s left join vc_logins l on l.email=s.login_email where ${f("s.id")} order by 4 desc, 2`, [t]),
     q<{ framework: string | null; n: number }>(`select framework, count(*)::int n from vc_projects where ${f()} group by 1 order by 2 desc`, [t]),
-    q<{ label: string; email: string; times: number; com_token: number }>(
-      `select coalesce(l.label, 'Outro login') label, coalesce(l.email, '') email, count(s.id)::int times, count(s.token_enc)::int com_token
-         from vc_scopes s left join vc_logins l on l.email = s.login_email group by 1, 2 order by (coalesce(l.email, '') = ''), 1`),
+    one<{ med: string | null; p90: string | null; n: number }>(
+      `select percentile_cont(.5) within group (order by extract(epoch from ready_at-building_at)) med, percentile_cont(.9) within group (order by extract(epoch from ready_at-building_at)) p90, count(*)::int n
+         from vc_deployments where state='READY' and ready_at > building_at and created_at > now() - interval '30 days' and ${f()}`, [t]),
+    q<any>(`select d.*, v.name pname, v.id pid from vc_deployments d left join vc_projects v on v.id=d.project_id where ${f("d.scope_id")} order by d.created_at desc nulls last limit 7`, [t]),
     issues(),
   ]);
-  const scoped = allIssues.filter((i) => !t || i.scope_id === t || !i.scope_id);
-  const shown = nivel ? scoped.filter((i) => i.level === nivel) : scoped;
-  const n = (k: string) => Number(counts?.[k] ?? 0);
-  const lvl = (l: string) => scoped.filter((i) => i.level === l).length;
+  const n = (k: string) => Number(c?.[k] ?? 0);
+  const pend = todas.filter((i) => !t || i.scope_id === t || !i.scope_id);
+  const graves = pend.filter((i) => i.level === "bad").length, avisos = pend.filter((i) => i.level === "warn").length;
+  const d30 = dias.slice(-30), s30 = d30.reduce((s, x) => s + x.v, 0), e30 = d30.reduce((s, x) => s + x.e, 0), a30 = dias.slice(-60, -30).reduce((s, x) => s + x.v, 0);
+  const semanas = Array.from({ length: 13 }, (_, i) => dias.slice(dias.length - (13 - i) * 7, dias.length - (12 - i) * 7)).map((g) => ({ nome: g[0].d.slice(8) + "/" + g[0].d.slice(5, 7), valor: g.reduce((s, x) => s + x.v, 0), ruim: g.reduce((s, x) => s + x.e, 0) }));
+  const seg = (v: string | null | undefined) => { const s = Math.round(Number(v ?? 0)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`; };
+  const sufixo = t ? `?time=${encodeURIComponent(t)}` : "";
 
   return (
-    <>
-      <PageHeader title="Visão geral"
-        desc={<>Última leitura {ago(counts?.ultima)}. {n("com_token") ? `${n("com_token")} de ${n("times")} time(s) se atualizam sozinhos pela API; os outros vêm da leitura feita no Mac.` : "Nenhum time tem token ainda: os dados vêm da leitura feita no Mac."}</>}
-        actions={<span className="flex flex-wrap gap-2"><LiveButton /><SyncButton /></span>} />
-
-      <section className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg border border-line bg-white p-5 md:grid-cols-3 xl:grid-cols-6">
-        <Stat label="Times" value={num(n("times"))} sub={`${n("com_token")} com token`} />
-        <Stat label="Projetos" value={num(n("projetos"))} sub={`${n("sem_git")} sem Git ligado`} />
-        <Stat label="Produção pronta" value={`${num(n("prontos"))} de ${num(n("projetos"))}`} sub="último deploy de produção" />
-        <Stat label="Sites no ar" value={n("verificados") ? `${num(n("no_ar"))} de ${num(n("verificados"))}` : "-"} sub="página inicial respondeu" tone={n("verificados") && n("no_ar") < n("verificados") ? "down" : undefined} />
-        <Stat label="Domínios próprios" value={num(n("dominios"))} sub={`${num(n("chaves"))} nomes de variáveis`} />
-        <Stat label="Pendências" value={num(scoped.length)} sub={`${lvl("bad")} graves · ${lvl("warn")} avisos`} tone={lvl("bad") ? "down" : undefined} />
-      </section>
-
-      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px] [&>*]:min-w-0">
-        <Card title="Precisa de atenção" pad={false}
-          action={<span className="flex flex-wrap gap-1">
-            {[["", "Tudo"], ["bad", `Graves ${lvl("bad")}`], ["warn", `Avisos ${lvl("warn")}`], ["info", `Notas ${lvl("info")}`]].map(([k, l]) => (
-              <Link key={k} href={`/painel?${new URLSearchParams({ ...(time ? { time } : {}), ...(k ? { nivel: k } : {}) })}`}
-                className={`rounded px-2 py-0.5 text-[12.5px] font-medium ${nivel === k ? "bg-ink text-white" : "text-slate hover:bg-soft"}`}>{l}</Link>
-            ))}
-          </span>}>
-          {shown.length ? (
-            <ul className="max-h-[560px] divide-y divide-line-2 overflow-y-auto">
-              {shown.map((i, k) => {
-                const I = ICON[i.level];
-                return (
-                  <li key={k}>
-                    <Link href={i.href} className="group flex gap-3 px-5 py-3 hover:bg-soft">
-                      <I className={`mt-0.5 size-4 shrink-0 ${TONE[i.level]}`} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[14px] font-medium [overflow-wrap:anywhere]">{i.title}</span>
-                        <span className="block text-[13px] text-slate [overflow-wrap:anywhere]">{i.detail}</span>
-                      </span>
-                      <ChevronRight className="mt-0.5 size-4 shrink-0 text-faint group-hover:text-ink" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : <div className="p-5"><Empty title="Nada pendente">Produção pronta, sites no ar, domínios certos e variáveis completas.</Empty></div>}
-        </Card>
-
-        <div className="space-y-5">
-          <Card title="Logins da Vercel">
-            <ul className="space-y-3">
-              {logins.map((l) => (
-                <li key={l.label} className="flex items-start justify-between gap-3">
-                  <span className="min-w-0"><span className="block truncate text-[14px] font-medium">{l.label}</span><span className="block truncate text-[12.5px] text-muted">{l.email}</span></span>
-                  <span className="shrink-0 text-right text-[12.5px] text-slate">{l.times} time(s)<br />{l.com_token} com token</span>
-                </li>
-              ))}
-            </ul>
-            <Link href="/painel/times" className="mt-4 inline-flex text-[13px] font-medium text-brand hover:underline">Ver times e cadastrar token</Link>
-          </Card>
-          <Card title="Frameworks">
-            <BarList rows={byFw.map((r) => ({ label: fw(r.framework), value: r.n }))} format={(v) => num(v)} />
-          </Card>
-        </div>
-      </div>
-
-      <Card className="mt-5" title="Deploys recentes" pad={false} action={<Link href="/painel/deploys" className="text-[13px] font-medium text-brand hover:underline">Todos</Link>}>
-        {recent.length ? (
-          <ul className="divide-y divide-line-2">
-            {recent.map((d) => (
-              <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3 sm:grid-cols-[200px_minmax(0,1fr)_120px_auto]">
-                <Link href={d.pid ? `/painel/projetos-vercel/${d.pid}` : "/painel/deploys"} className="truncate text-[14px] font-medium hover:underline">{d.pname ?? d.name}</Link>
-                <span className="hidden min-w-0 sm:block"><Commit msg={d.commit_msg} branch={d.branch} at={d.created_at} /></span>
-                <span className="hidden text-[12.5px] text-muted sm:block">{d.target === "production" ? "Produção" : "Prévia"}</span>
-                <StateDot state={d.state} />
-              </li>
-            ))}
-          </ul>
-        ) : <div className="p-5"><Empty title="Nenhum deploy lido ainda" /></div>}
-      </Card>
-    </>
+    <Bento>
+      <Heroi nome={admin.name} frase={<>Última leitura {ago(c?.ultima)}. {n("com_token")} de {n("times")} times se atualizam sozinhos.</>} rotulo="Deploys em 30 dias" valor={s30}
+        nota={a30 ? `${s30 >= a30 ? "+" : ""}${s30 - a30} sobre os 30 dias anteriores` : e30 ? `${e30} com erro` : undefined}
+        dias={d30.map((x) => ({ d: x.d, v: x.v, ruim: x.e > 0 }))} unidade="deploys por dia" acoes={<><SyncButton /><LiveButton /></>} />
+      <Leque titulo="Times" acao={<Mais href="/painel/times">Todos</Mais>} itens={times.map((x) => ({ id: x.id, nome: x.name, final: `${x.n} proj.`, detalhe: `${x.label}, ${x.dep} deploys em 30 dias`, valor: num(x.n), href: `/painel/times/${x.id}` }))} />
+      <Medidor titulo="Saúde" href={`/painel/projetos-vercel${sufixo}`} medidas={[
+        { nome: "No ar", valor: n("no_ar"), total: n("verificados"), texto: `${n("no_ar")}/${n("verificados")}`, nota: n("verificados") ? "sites que abriram na última verificação" : "nenhum site verificado ainda" },
+        { nome: "Produção", valor: n("prontos"), total: n("projetos"), texto: `${n("prontos")}/${n("projetos")}`, nota: "projetos com a produção pronta" },
+        { nome: "Git", valor: n("projetos") - n("sem_git"), total: n("projetos"), texto: `${n("projetos") - n("sem_git")}/${n("projetos")}`, nota: "projetos ligados a um repositório" },
+      ]} />
+      <Linha titulo="Deploys" dias={dias.map((x) => ({ d: x.d, v: x.v }))} />
+      <Partes titulo="Frameworks" itens={porFw.map((x) => ({ nome: fw(x.framework), valor: x.n }))} total={`${num(n("projetos"))} projetos`} acao={<Mais href={`/painel/projetos-vercel${sufixo}`} />} />
+      <Bloco titulo="Pendências" valor={graves ? num(graves) : num(pend.length)} texto={graves ? <>graves para resolver, mais {avisos} avisos</> : <>nenhuma grave, {avisos} avisos</>} href={`/painel/pendencias${sufixo}`} chamada="Resolver agora" />
+      <Tile titulo="Tempo de build, 30 dias" acao={<Mais href={`/painel/desempenho${sufixo}`}>Detalhar</Mais>}>
+        {build?.n ? <><p className="font-mono text-[26px] font-semibold tabular-nums">{seg(build.med)}</p><p className="text-[12.5px] text-muted">é o tempo do meio, em {num(build.n)} builds prontos</p>
+          <p className="mt-4 font-mono text-[18px] font-semibold tabular-nums text-slate">{seg(build.p90)}</p><p className="text-[12.5px] text-muted">nove em cada dez terminam antes disso</p></>
+          : <p className="text-[13px] text-muted">Sem horário de início e fim dos builds neste período.</p>}
+      </Tile>
+      <Colunas titulo="Semanas" itens={semanas} nota={`${num(e30)} com erro em 30 dias`} />
+      <Tile titulo="Precisa de atenção" className="sm:col-span-2" acao={<Mais href={`/painel/pendencias${sufixo}`}>{`Todas (${pend.length})`}</Mais>}><ListaPendencias itens={pend.slice(0, 6)} /></Tile>
+      <Tile titulo="Deploys recentes" className="sm:col-span-2" acao={<Mais href={`/painel/deploys${sufixo}`} />}>
+        <ListaFatos itens={recentes.map((d) => ({ at: d.created_at, tipo: stateOf(d.state).label, tom: stateOf(d.state).tone, titulo: d.pname ?? d.name, detalhe: `${TARGETS[d.target] ?? "Prévia"}. ${d.commit_msg ?? "Pelo CLI, sem commit"}`, href: d.pid ? `/painel/projetos-vercel/${d.pid}` : "/painel/deploys" }))} />
+      </Tile>
+    </Bento>
   );
 }
