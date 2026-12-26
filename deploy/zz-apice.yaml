@@ -1,4 +1,4 @@
-# 21/12/2026: Ápice, painel das contas Vercel (contêiner apice, /opt/apice). DNS no Registro.br: A vercel.sysresearch.com.br -> 77.216.203.35
+# 21/12/2026: Ápice, painel das contas Vercel (contêiner apice, /opt/apice). DNS no Registro.br: A apice.sysresearch.com.br -> 77.216.203.35
 http:
   middlewares:
     apice-ratelimit:
@@ -6,9 +6,29 @@ http:
         average: 20
         period: 1s
         burst: 40
+    # endereço antigo (vercel): leva ao novo. O nome da empresa no endereço podia parecer página falsa dela
+    apice-antigo:
+      redirectRegex:
+        regex: "^https?://vercel\\.sysresearch\\.com\\.br/(.*)"
+        replacement: "https://apice.sysresearch.com.br/${1}"
+        permanent: true
   routers:
-    https-apice-vc:
+    https-apice-antigo:
       rule: "Host(`vercel.sysresearch.com.br`)"
+      service: apice
+      entryPoints: [https]
+      priority: 100
+      middlewares: [apice-antigo]
+      tls:
+        certResolver: letsencrypt
+    http-apice-antigo:
+      rule: "Host(`vercel.sysresearch.com.br`)"
+      service: apice
+      entryPoints: [http]
+      priority: 100
+      middlewares: [apice-antigo]
+    https-apice-vc:
+      rule: "Host(`apice.sysresearch.com.br`)"
       service: apice
       entryPoints: [https]
       priority: 100
@@ -16,7 +36,7 @@ http:
       tls:
         certResolver: letsencrypt
     http-apice-vc:
-      rule: "Host(`vercel.sysresearch.com.br`)"
+      rule: "Host(`apice.sysresearch.com.br`)"
       service: apice
       entryPoints: [http]
       priority: 100

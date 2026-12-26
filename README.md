@@ -11,7 +11,7 @@
 
 O Ápice junta projetos, deploys, domínios, aliases e os **nomes** das variáveis de ambiente de vários logins da Vercel e cruza tudo com as pastas do disco. Só lê a Vercel, com requisições GET. Valores de variáveis nunca são pedidos.
 
-[Abrir](https://vercel.sysresearch.com.br) · [Painel](https://vercel.sysresearch.com.br/painel) · [Segurança](#segurança) · [Publicar](#publicar)
+[Abrir](https://apice.sysresearch.com.br) · [Painel](https://apice.sysresearch.com.br/painel) · [Segurança](#segurança) · [Publicar](#publicar)
 
 ![Next.js 16](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=white)
@@ -255,7 +255,7 @@ Para voltar: `docker tag apice:anterior apice:1` e repetir o `docker run` do scr
 
 - **Administrador novo ou senha esquecida**: `docker exec -e ADMIN_EMAIL=... -e ADMIN_NAME=... -e ADMIN_PASSWORD=... apice node scripts/criar-admin.mjs`.
 - **Perdeu todas as camadas**: `docker exec -e ADMIN_EMAIL=... apice node scripts/tirar-camadas.mjs`.
-- **Saúde**: `https://vercel.sysresearch.com.br/healthz`.
+- **Saúde**: `https://apice.sysresearch.com.br/healthz`.
 
 ## Problemas comuns
 

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   applicationName: "Ápice",
   authors: [{ name: "Estevam Souza", url: "https://www.estevamsouza.com.br" }],
   robots: { index: false, follow: false }, // só o site público, em (site)/layout.tsx, aparece nos buscadores,
-  metadataBase: new URL(process.env.APP_URL || "https://vercel.sysresearch.com.br"),
+  metadataBase: new URL(process.env.APP_URL || "https://apice.sysresearch.com.br"),
   openGraph: { type: "website", siteName: "Ápice", locale: "pt_BR", images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Ápice" }] },
   twitter: { card: "summary_large_image" },
 };
