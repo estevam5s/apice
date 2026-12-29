@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import Abertura from "@/components/abertura";
 
 export const metadata: Metadata = {
   title: { default: "Ápice · todos os times da Vercel num painel", template: "%s · Ápice" },
@@ -16,7 +17,7 @@ export const viewport: Viewport = { themeColor: "#000000" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen font-sans">{children}</body>
+      <body className="min-h-screen font-sans"><Abertura />{children}</body>
     </html>
   );
 }
