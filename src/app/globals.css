@@ -88,3 +88,18 @@ body { color: var(--color-ink); background: #fff; }
 .panel-d { background: #0a0a0a; border: 1px solid #1f1f1f; border-radius: 12px; }
 .muted-d { color: #8f8f8f; }
 .grid-lines { background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px); background-size: 44px 44px; }
+
+/* rodapé e seções do site */
+.rodape-cume { position: relative; height: clamp(170px, 21vw, 280px); overflow: hidden; display: grid; place-items: end center; color: #000; }
+.rodape-luz { position: absolute; left: 50%; bottom: -38%; width: 760px; max-width: 120vw; aspect-ratio: 2; translate: -50% 0; background: radial-gradient(closest-side, rgba(255,255,255,.42), rgba(50,145,255,.14) 48%, transparent 76%); }
+.passo-v::before { content: ""; position: absolute; left: 0; top: -4px; width: 7px; height: 7px; border-radius: 9px; background: #ededed; }
+.passo-v::after { content: ""; position: absolute; left: 0; top: -1px; height: 1px; width: 100%; background: linear-gradient(90deg, #ededed, transparent); transform-origin: left; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  .rodape-luz { animation: luz-sobe linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+  .passo-v::after { animation: passo-corre linear both; animation-timeline: view(); animation-range: entry calc(10% + var(--i) * 12%) cover calc(28% + var(--i) * 8%); }
+} }
+@keyframes luz-sobe { from { opacity: 0; transform: translateY(46%); } }
+@keyframes passo-corre { from { transform: scaleX(0); } }
+.vperg p { animation: rise .35s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .vperg p { animation: none; } }
+@media (max-width: 767px) { .passo-v::before, .passo-v::after { display: none; } }

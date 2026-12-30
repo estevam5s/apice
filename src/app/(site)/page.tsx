@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ApiceSymbol } from "@/components/brand";
+import { Simulador } from "@/components/site/interativos";
+import { Perguntas } from "@/components/site/perguntas";
+import { PERGUNTAS, RECURSOS, VERIFICACOES } from "@/lib/site";
 import { ProjectsMock, DomainsMock, EnvMock } from "@/components/site/mocks";
 
 function Split({ title, quote, rest, features, children, flip = false, id }: {
@@ -95,6 +98,33 @@ export default function Home() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section id="simular" className="mx-auto mt-40 max-w-[1200px] px-5 md:mt-52 lg:px-6">
+        <h2 className="max-w-[820px] text-[38px] font-medium leading-[1.06] tracking-[-0.04em] text-[#ededed] sm:text-[52px]">Quebre um projeto e veja o que o painel diz</h2>
+        <p className="mb-12 mt-5 max-w-[600px] text-[17px] leading-7 text-[#8f8f8f]">As regras abaixo são as mesmas do painel. O projeto é de exemplo.</p>
+        <Simulador regras={VERIFICACOES} />
+        <p className="mt-6"><Link href="/verificacoes" className="pill pill-d">As {VERIFICACOES.length} verificações <ChevronRight className="size-4" /></Link></p>
+      </section>
+
+      <section id="caminho" className="mx-auto mt-40 max-w-[1200px] px-5 md:mt-52 lg:px-6">
+        <h2 className="text-[38px] font-medium tracking-[-0.04em] text-[#ededed] sm:text-[52px]">Da Vercel até o aviso</h2>
+        <ol className="mt-12 grid border-t border-[#2e2e2e] md:grid-cols-4">
+          {[["Ler", "Cada time é consultado pela API, a cada 6 horas, ou pelo CLI no Mac quando não há token."], ["Abrir", "A página inicial de cada projeto é aberta e o código da resposta fica guardado."], ["Cruzar", "Aliases contra a produção atual, e os nomes do .env do HD contra os da Vercel."], ["Avisar", "O que saiu do lugar entra na lista de pendências, do mais grave ao mais leve."]].map(([t, d], i) => (
+            <li key={t} className="passo-v relative pb-10 pr-8 pt-7 max-md:border-b max-md:border-[#1a1a1a]" style={{ "--i": i } as React.CSSProperties}><h3 className="text-[24px] font-medium tracking-[-0.02em] text-[#ededed]">{t}</h3><p className="mt-2 text-[15.5px] leading-6 text-[#a1a1a1]">{d}</p></li>))}
+        </ol>
+      </section>
+
+      <section id="telas" className="mx-auto mt-40 max-w-[1200px] px-5 md:mt-52 lg:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-6"><h2 className="text-[38px] font-medium tracking-[-0.04em] text-[#ededed] sm:text-[52px]">Uma tela para cada pergunta</h2><Link href="/recursos" className="pill pill-d">Ver todas <ChevronRight className="size-4" /></Link></div>
+        <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {RECURSOS.map((g) => <div key={g.grupo}><h3 className="border-b border-[#2e2e2e] pb-3 text-[17px] font-medium text-[#ededed]">{g.grupo}</h3><ul className="mt-3 text-[15.5px] text-[#a1a1a1]">{g.itens.map(([t]) => <li key={t} className="py-1.5">{t}</li>)}</ul></div>)}
+        </div>
+      </section>
+
+      <section id="perguntas" className="mx-auto mt-40 grid max-w-[1200px] gap-10 px-5 md:mt-52 lg:grid-cols-[340px_minmax(0,1fr)] lg:px-6">
+        <div><h2 className="text-[38px] font-medium leading-[1.06] tracking-[-0.04em] text-[#ededed] sm:text-[52px]">Dúvidas comuns</h2><p className="mt-5"><Link href="/perguntas" className="pill pill-d">Todas as perguntas</Link></p></div>
+        <Perguntas itens={PERGUNTAS.slice(0, 5)} />
       </section>
 
       <section className="mx-auto mt-40 max-w-[1200px] px-5 pb-40 text-center md:mt-52 lg:px-6">

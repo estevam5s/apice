@@ -38,7 +38,7 @@ export default async function Variaveis({ searchParams }: { searchParams: Promis
                 <td><Link href={`/painel/projetos-vercel/${r.id}?aba=variaveis`} className="font-medium hover:underline">{r.name}</Link></td>
                 <td className="font-mono text-[12.5px]">{r.key}</td>
                 <td className="text-[12.5px]">{r.targets ? <span className="text-warn">só {r.targets.map((t: string) => TARGETS[t] ?? t).join(", ").toLowerCase()}</span> : <span className="text-bad">não existe</span>}</td>
-                <td className="max-w-[340px] truncate font-mono text-[11.5px] text-muted" title={r.files.join("\n")}>{r.files[0].replace("/Volumes/Sistemas/", "")}</td>
+                <td className="max-w-[340px] 2xl:max-w-[560px] truncate font-mono text-[11.5px] text-muted" title={r.files.join("\n")}>{r.files[0].replace("/Volumes/Sistemas/", "")}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -52,7 +52,7 @@ export default async function Variaveis({ searchParams }: { searchParams: Promis
                 <td className="font-mono text-[12.5px]">{r.key}</td>
                 <td className="num">{num(r.projetos)}</td>
                 <td className="text-[12.5px] text-slate">{(r.targets ?? []).filter(Boolean).map((t: string) => TARGETS[t] ?? t).join(", ")}</td>
-                <td className="max-w-[420px] truncate text-[12.5px] text-muted" title={r.nomes.join(", ")}>{r.nomes.join(", ")}</td>
+                <td className="max-w-[420px] 2xl:max-w-[560px] truncate text-[12.5px] text-muted" title={r.nomes.join(", ")}>{r.nomes.join(", ")}</td>
               </tr>
             ))}</tbody>
           </table>

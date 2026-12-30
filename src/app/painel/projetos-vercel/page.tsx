@@ -51,7 +51,7 @@ export default async function VcProjects({ searchParams }: { searchParams: Promi
                     </Link>
                   </td>
                   <td><StateDot state={r.prod_state} /></td>
-                  <td className="max-w-[280px]"><Commit msg={r.prod_commit} branch={r.prod_branch_used} at={r.prod_at} /></td>
+                  <td className="max-w-[280px] 2xl:max-w-[560px]"><Commit msg={r.prod_commit} branch={r.prod_branch_used} at={r.prod_at} /></td>
                   <td><LiveCode code={r.live_status} /></td>
                   <td>{r.git_repo ? <span className="inline-flex items-center gap-1 text-[12.5px] text-slate"><GitBranch className="size-3.5" />{r.git_repo}</span> : <Badge>só CLI</Badge>}</td>
                   <td className="num">{r.envs}</td>

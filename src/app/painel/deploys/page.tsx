@@ -47,9 +47,9 @@ export default async function Deploys({ searchParams }: { searchParams: Promise<
                     <span className="block text-[12px] text-muted">{d.scope_name}</span></td>
                   <td><StateDot state={d.state} /></td>
                   <td className="text-[13px]">{d.target === "production" ? "Produção" : "Prévia"}</td>
-                  <td className="max-w-[300px]"><Commit msg={d.commit_msg} branch={d.branch} at={d.created_at} /></td>
+                  <td className="max-w-[300px] 2xl:max-w-[560px]"><Commit msg={d.commit_msg} branch={d.branch} at={d.created_at} /></td>
                   <td className="whitespace-nowrap text-[13px] text-slate tabular">{dur(d.building_at ?? d.created_at, d.ready_at)}</td>
-                  <td className="max-w-[260px]"><Ext href={`https://${d.url}`}>{d.url}</Ext></td>
+                  <td className="max-w-[260px] 2xl:max-w-[560px]"><Ext href={`https://${d.url}`}>{d.url}</Ext></td>
                 </tr>
               ))}</tbody>
             </table>

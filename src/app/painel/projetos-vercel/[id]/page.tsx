@@ -108,7 +108,7 @@ export default async function VcProject({ params, searchParams }: { params: Prom
                 <td><Ext href={`https://${d.url}`}>{d.url}</Ext>{d.id === p.prod_deploy_id && <span className="ml-2"><Badge tone="info">atual</Badge></span>}</td>
                 <td className="text-[13px]">{d.target === "production" ? "Produção" : "Prévia"}</td>
                 <td><StateDot state={d.state} /></td>
-                <td className="max-w-[300px]"><Commit msg={d.commit_msg} branch={d.branch} at={d.created_at} /></td>
+                <td className="max-w-[300px] 2xl:max-w-[560px]"><Commit msg={d.commit_msg} branch={d.branch} at={d.created_at} /></td>
                 <td className="whitespace-nowrap text-[13px] text-slate tabular">{dur(d.building_at ?? d.created_at, d.ready_at)}</td>
                 <td className="text-[13px] text-slate">{d.creator ?? "-"}{d.source ? <span className="text-faint"> · {d.source}</span> : null}</td>
               </tr>
