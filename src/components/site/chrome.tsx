@@ -1,4 +1,5 @@
 "use client";
+import { Acesso } from "@/components/site/acesso";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
@@ -23,7 +24,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto hidden items-center gap-2.5 lg:flex">
           <Link href="/seguranca" className="pill pill-d pill-sm">Como protegemos</Link>
-          <a href="/login" className="pill pill-w pill-sm">Entrar</a>
+          <Acesso className="pill pill-w pill-sm" />
         </div>
         <button className="ml-auto rounded p-1.5 text-[#ededed] lg:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open}>
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -32,7 +33,7 @@ export function SiteHeader() {
       {open && (
         <nav className="border-t border-[#1f1f1f] bg-black px-5 pb-6 pt-3 lg:hidden">
           {NAV.map(([h, l]) => <Link key={h} href={h} onClick={() => setOpen(false)} className="block border-b border-[#1a1a1a] py-3.5 text-[16px] text-[#ededed]">{l}</Link>)}
-          <a href="/login" className="pill pill-w mt-5 w-full justify-center">Entrar no painel</a>
+          <Acesso longo className="pill pill-w mt-5 w-full justify-center" />
         </nav>
       )}
     </header>
@@ -42,7 +43,7 @@ export function SiteHeader() {
 const COLS: [string, readonly (readonly [string, string])[]][] = [
   ["Produto", [["/produto", "Visão geral"], ["/recursos", "Todas as telas"], ["/produto#projetos", "Projetos e deploys"], ["/produto#dominios", "Domínios e aliases"], ["/produto#variaveis", "Variáveis"], ["/produto#times", "Times e logins"]]],
   ["Verificações", [["/verificacoes#site-fora", "Site fora do ar"], ["/verificacoes#producao-erro", "Produção com erro"], ["/verificacoes#alias-atrasado", "Alias atrasado"], ["/verificacoes#variavel", "Variável faltando"], ["/verificacoes#dominio-vence", "Domínio perto de vencer"], ["/verificacoes", "Ver as doze"]]],
-  ["Ajuda", [["/comandos", "Comandos da Vercel"], ["/perguntas", "Perguntas"], ["/changelog", "Mudanças"], ["https://sistemas.estevamsouza.com.br/sla", "Situação dos sistemas"], ["/login", "Entrar"]]],
+  ["Ajuda", [["/comandos", "Comandos da Vercel"], ["/perguntas", "Perguntas"], ["/changelog", "Mudanças"], ["https://sistemas.estevamsouza.com.br/sla", "Situação dos sistemas"]]],
   ["Segurança", [["/seguranca#leitura", "Só leitura"], ["/seguranca#valores", "Valores nunca lidos"], ["/seguranca#mac", "Leitura no Mac"], ["/seguranca#acesso", "Acesso ao painel"]]],
   ["Documentos", LEGAL_LINKS],
 ];
@@ -58,7 +59,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1200px] px-5 lg:px-6">
         <div className="flex flex-col gap-8 py-16 md:flex-row md:items-end md:justify-between">
           <p className="max-w-[560px] text-[30px] font-medium leading-[1.12] tracking-[-0.035em] text-[#ededed] sm:text-[38px]">O deploy terminou. <span className="text-[#8f8f8f]">O endereço certo já abre a versão nova?</span></p>
-          <div className="flex shrink-0 flex-wrap gap-3"><a href="/login" className="pill pill-w">Entrar no painel</a><Link href="/comandos" className="pill pill-d">Montar um comando</Link></div>
+          <div className="flex shrink-0 flex-wrap gap-3"><Acesso longo className="pill pill-w" /><Link href="/comandos" className="pill pill-d">Montar um comando</Link></div>
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-11 border-t border-[#1a1a1a] py-14 md:grid-cols-3 lg:grid-cols-[1fr_1.15fr_1fr_1fr_1.5fr]">
           {COLS.map(([t, links]) => (

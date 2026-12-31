@@ -1,3 +1,4 @@
+import { Acesso } from "@/components/site/acesso";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/site/page-head";
@@ -12,7 +13,7 @@ export default function Pagina() {
           <h2 className="h-fit text-[26px] font-medium tracking-[-0.025em] text-[#ededed] lg:sticky lg:top-24">{g.grupo}</h2>
           <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">{g.itens.map(([t, d]) => <div key={t}><dt className="text-[18px] font-medium text-[#ededed]">{t}</dt><dd className="mt-1.5 text-[15.5px] leading-6 text-[#a1a1a1]">{d}</dd></div>)}</dl>
         </section>))}
-        <div className="flex flex-wrap gap-3 border-t border-[#1a1a1a] pt-10"><a href="/login" className="pill pill-w">Entrar no painel</a><Link href="/verificacoes" className="pill pill-d">Ver as verificações</Link></div>
+        <div className="flex flex-wrap gap-3 border-t border-[#1a1a1a] pt-10"><Acesso longo className="pill pill-w" /><Link href="/verificacoes" className="pill pill-d">Ver as verificações</Link></div>
       </div></div>
   );
 }
