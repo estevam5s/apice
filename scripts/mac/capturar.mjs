@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { tokenScopes, inventoryScope } from "../../src/lib/vercel-core.js";
 
-const paths = [`${homedir()}/Library/Application Support/com.vercel.cli/auth.json`, `${homedir()}/.local/share/com.vercel.cli/auth.json`];
+// Outro login guardado neste Mac: VERCEL_LOGIN=~/.vercel-pmf node scripts/mac/capturar.mjs
+const paths = process.env.VERCEL_LOGIN ? [`${process.env.VERCEL_LOGIN}/auth.json`] : [`${homedir()}/Library/Application Support/com.vercel.cli/auth.json`, `${homedir()}/.local/share/com.vercel.cli/auth.json`];
 let token = null;
 for (const p of paths) { try { token = JSON.parse(readFileSync(p, "utf8")).token; break; } catch {} }
 if (!token) { console.error("Sem sessão do Vercel CLI. Rode: vercel login"); process.exit(1); }
